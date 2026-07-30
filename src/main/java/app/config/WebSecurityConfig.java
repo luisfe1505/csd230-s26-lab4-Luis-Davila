@@ -12,7 +12,8 @@ public class WebSecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2-console/**", "/login", "/css/**", "/js/**", "/error", "/").permitAll()
-                        .requestMatchers("/api/rest/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        // FIX: Changed "/api/rest/**" to "/api/**" to allow access to all your new controllers
+                        .requestMatchers("/api/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -26,10 +27,9 @@ public class WebSecurityConfig {
                         .permitAll()
                 )
                 .headers(headers -> headers.frameOptions(frame -> frame.disable()))
-                // CRITICAL FIX: Add /logout to the ignoring list
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**", "/api/rest/**", "/logout"));
+                // FIX: Changed "/api/rest/**" to "/api/**" to disable CSRF for your POST, PUT, and DELETE testing
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**", "/api/**", "/logout"));
 
         return http.build();
     }
-
 }
